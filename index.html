@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>Tharang 2026 | Live Scanner</title>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080c14;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+  color-scheme: dark;
+}
+
+header {
+  background: #131b29;
+  padding: 22px;
+  border-bottom: 1px solid #29354a;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 8px 0;
+}
+
+.small {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+main {
+  max-width: 600px;
+  margin: auto;
+  padding: 16px;
+}
+
+.card {
+  background: #131b29;
+  border: 1px solid #29354a;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #6366f1;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #29354a;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#reader {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+#result {
+  padding: 24px 16px;
+  border-radius: 14px;
+  background: #131b29;
+  text-align: center;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+
+#result.valid {
+  background: #10372c;
+  border: 2px solid #34d399;
+}
+
+#result.invalid {
+  background: #401e2a;
+  border: 2px solid #fb7185;
+}
+
+#result.waiting {
+  background: #352a16;
+  border: 2px solid #fbbf24;
+}
+
+#resultIcon {
+  font-size: 52px;
+}
+
+#resultTitle {
+  font-size: 23px;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+#person {
+  font-size: 25px;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+#details {
+  white-space: pre-line;
+  line-height: 1.7;
+}
+
+#connection {
+  color: #fbbf24;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="small">
+    THARANG 2026 · ENTRY MANAGEMENT
+  </div>
+
+  <h1>Live QR Scanner</h1>
+
+  <div id="eventName" class="small"></div>
+
+  <div id="connection">
+    Connecting to organizer portal...
+  </div>
+
+</header>
+
+<main>
+
+  <div class="card">
+
+    <div id="reader"></div>
+
+    <button id="startButton"
+            onclick="startCamera()"
+            disabled>
+      Start Live Camera
+    </button>
+
+    <button id="stopButton"
+            class="secondary"
+            onclick="stopCamera()"
+            disabled>
+      Stop Camera
+    </button>
+
+  </div>
+
+  <div id="result">
+
+    <div id="resultIcon">◎</div>
+
+    <div id="resultTitle">
+      Ready to Scan
+    </div>
+
+    <div id="person"></div>
+
+    <div id="details"></div>
+
+    <p id="message" class="small"></p>
+
+  </div>
+
+  <button id="nextButton"
+          onclick="nextScan()"
+          disabled>
+    Scan Next Participant
+  </button>
+
+  <button class="secondary"
+          onclick="closeScanner()">
+    Return to Organizer Portal
+  </button>
+
+</main>
+
+<script>
+
+const params = new URLSearchParams(
+  window.location.hash.slice(1)
+);
+
+const parentOrigin = params.get("origin");
+const session = params.get("session");
+
+let scanner = null;
+let running = false;
+let connected = false;
+let busy = false;
+let awaitingNext = false;
+let lastCode = "";
+let requestID = 0;
+let responseTimer = null;
+
+const events = {
+  EVT01: "Racetron",
+  EVT02: "Wireless Warfare",
+  EVT03: "Beyond the Board"
+};
+
+
+function trustedOrigin(value) {
+
+  try {
+
+    const url = new URL(value);
+
+    return url.protocol === "https:" &&
+      (
+        url.hostname === "script.google.com" ||
+        url.hostname.endsWith(
+          ".googleusercontent.com"
+        )
+      ) &&
+      url.origin === value;
+
+  } catch {
+
+    return false;
+
+  }
+
+}
+
+
+function sendToPortal(data) {
+
+  if (!window.opener ||
+      !trustedOrigin(parentOrigin)) {
+
+    throw new Error(
+      "Open this scanner from the organizer portal."
+    );
+
+  }
+
+  window.opener.postMessage(
+    {
+      ...data,
+      session: session
+    },
+    parentOrigin
+  );
+
+}
+
+
+function showResult(data) {
+
+  const valid = data.status === "VALID";
+
+  const titles = {
+
+    VALID: data.testMode
+      ? "TEST ENTRY RECORDED"
+      : "ENTRY ALLOWED",
+
+    DUPLICATE: "ALREADY CHECKED IN",
+
+    WRONG_EVENT: "WRONG EVENT",
+
+    INVALID: "INVALID TICKET",
+
+    UNPAID: "PAYMENT NOT VERIFIED",
+
+    ERROR: "VERIFICATION ERROR"
+
+  };
+
+  document.getElementById("result")
+    .className = valid ? "valid" : "invalid";
+
+  document.getElementById("resultIcon")
+    .textContent = valid ? "✓" : "✕";
+
+  document.getElementById("resultTitle")
+    .textContent =
+      titles[data.status] || data.status;
+
+  document.getElementById("person")
+    .textContent = data.name || "";
+
+  document.getElementById("details")
+    .textContent = [
+
+      [data.department, data.year]
+        .filter(Boolean).join(" · "),
+
+      data.event,
+
+      data.ticketID,
+
+      data.checkin
+
+    ].filter(Boolean).join("\n");
+
+  document.getElementById("message")
+    .textContent = data.message || "";
+
+  if (navigator.vibrate) {
+
+    navigator.vibrate(
+      valid ? 150 : [200, 100, 200]
+    );
+
+  }
+
+}
+
+
+window.addEventListener("message", event => {
+
+  if (
+    event.origin !== parentOrigin ||
+    event.source !== window.opener
+  ) return;
+
+  const data = event.data;
+
+  if (!data || data.session !== session) return;
+
+  if (data.type === "SCANNER_INIT") {
+
+    connected = true;
+
+    document.getElementById("connection")
+      .textContent = "Connected · " + data.mode;
+
+    document.getElementById("eventName")
+      .textContent =
+        events[data.eventID] || data.eventID;
+
+    document.getElementById("startButton")
+      .disabled = false;
+
+  }
+
+  if (
+    data.type === "SCAN_RESULT" &&
+    data.requestID === requestID &&
+    busy
+  ) {
+
+    clearTimeout(responseTimer);
+
+    busy = false;
+
+    awaitingNext = true;
+
+    showResult(data.result);
+
+    document.getElementById("nextButton")
+      .disabled = false;
+
+  }
+
+});
+
+
+async function startCamera() {
+
+  if (!connected || running) return;
+
+  document.getElementById("startButton")
+    .disabled = true;
+
+  try {
+
+    scanner = new Html5Qrcode(
+      "reader",
+      {
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.QR_CODE
+        ]
+      }
+    );
+
+    await scanner.start(
+
+      {
+        facingMode: "environment"
+      },
+
+      {
+        fps: 12,
+
+        qrbox: (width, height) => {
+
+          const size = Math.floor(
+            Math.min(width, height) * 0.75
+          );
+
+          return {
+            width: size,
+            height: size
+          };
+
+        },
+
+        disableFlip: true
+
+      },
+
+      onQRCode,
+
+      () => {}
+
+    );
+
+    running = true;
+
+    document.getElementById("stopButton")
+      .disabled = false;
+
+  } catch (error) {
+
+    document.getElementById("startButton")
+      .disabled = false;
+
+    showResult({
+      status: "ERROR",
+      message: "Camera error: " + String(error)
+    });
+
+  }
+
+}
+
+
+function onQRCode(code) {
+
+  if (busy || awaitingNext || !connected) {
+    return;
+  }
+
+  if (code === lastCode) return;
+
+  // Accept only our generated QR token format.
+  if (!/^TH26-[a-f0-9]{64}$/i.test(code)) {
+    return;
+  }
+
+  busy = true;
+
+  lastCode = code;
+
+  requestID++;
+
+  document.getElementById("result")
+    .className = "waiting";
+
+  document.getElementById("resultIcon")
+    .textContent = "…";
+
+  document.getElementById("resultTitle")
+    .textContent = "Verifying Ticket...";
+
+  document.getElementById("person")
+    .textContent = "";
+
+  document.getElementById("details")
+    .textContent = "";
+
+  document.getElementById("message")
+    .textContent = "";
+
+  try {
+
+    scanner.pause(false);
+
+    sendToPortal({
+
+      type: "VERIFY_QR",
+
+      code: code,
+
+      requestID: requestID
+
+    });
+
+    responseTimer = setTimeout(() => {
+
+      busy = false;
+      awaitingNext = true;
+
+      showResult({
+        status: "ERROR",
+        message:
+          "Verification timed out. Check the organizer " +
+          "portal and confirm attendance before retrying."
+      });
+
+      document.getElementById("nextButton")
+        .disabled = false;
+
+    }, 30000);
+
+  } catch (error) {
+
+    busy = false;
+    awaitingNext = true;
+
+    showResult({
+      status: "ERROR",
+      message: String(error)
+    });
+
+    document.getElementById("nextButton")
+      .disabled = false;
+
+  }
+
+}
+
+
+function nextScan() {
+
+  if (busy) return;
+
+  awaitingNext = false;
+  lastCode = "";
+
+  document.getElementById("nextButton")
+    .disabled = true;
+
+  document.getElementById("result")
+    .className = "";
+
+  document.getElementById("resultIcon")
+    .textContent = "◎";
+
+  document.getElementById("resultTitle")
+    .textContent = "Ready to Scan";
+
+  document.getElementById("person")
+    .textContent = "";
+
+  document.getElementById("details")
+    .textContent = "";
+
+  document.getElementById("message")
+    .textContent = "";
+
+  if (running && scanner) {
+
+    try {
+      scanner.resume();
+    } catch (error) {
+      console.warn(error);
+    }
+
+  }
+
+}
+
+
+async function stopCamera() {
+
+  if (!scanner || !running) return;
+
+  try {
+
+    await scanner.stop();
+
+    scanner.clear();
+
+    running = false;
+
+    document.getElementById("startButton")
+      .disabled = !connected;
+
+    document.getElementById("stopButton")
+      .disabled = true;
+
+  } catch (error) {
+
+    console.warn(error);
+
+  }
+
+}
+
+
+async function closeScanner() {
+
+  await stopCamera();
+
+  window.close();
+
+  // Fallback if browser prevents closing.
+  document.getElementById("connection")
+    .textContent =
+      "Close this tab to return to the portal.";
+
+}
+
+
+window.addEventListener("pagehide", () => {
+
+  document.querySelectorAll("video")
+    .forEach(video => {
+
+      if (video.srcObject) {
+
+        video.srcObject.getTracks()
+          .forEach(track => track.stop());
+
+      }
+
+    });
+
+});
+
+
+try {
+
+  if (!session) {
+    throw new Error("Missing scanner session.");
+  }
+
+  sendToPortal({
+    type: "SCANNER_READY"
+  });
+
+} catch (error) {
+
+  document.getElementById("connection")
+    .textContent = String(error);
+
+}
+
+</script>
+
+</body>
+</html>
