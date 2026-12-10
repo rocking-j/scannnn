@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Tharang 2027 | Organizer Portal</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta name="referrer" content="no-referrer">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}:root{color-scheme:dark;--bg:#080c14;--card:#131b29;--border:#29354a;--muted:#94a3b8;--accent:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#fb7185}body{margin:0;background:var(--bg);color:#f1f5f9;font:15px Arial,sans-serif}main{max-width:1100px;margin:auto;padding:16px}header{background:var(--card);border-bottom:1px solid var(--border);padding:24px 20px}header .inner{max-width:1068px;margin:auto}h1{font-size:28px;margin:8px 0}h2{font-size:21px}.small{font-size:13px;color:var(--muted);line-height:1.5}.green{color:var(--green)}.yellow{color:var(--yellow)}.red{color:var(--red)}.card,.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:17px;margin-bottom:12px;overflow-wrap:anywhere}.login{max-width:420px;margin:12vh auto 0}#googleButton{margin:24px 0}button,input,select{font:inherit;border-radius:9px;min-height:44px;padding:12px}button{background:#29354a;color:white;border:0;font-weight:600;cursor:pointer}button.primary,.tabs button.active{background:#6366f1}button.approve{background:#047857}button.reject{background:#9f1239}button:disabled{opacity:.5;cursor:not-allowed}input,select{width:100%;background:var(--card);border:1px solid var(--border);color:white}.full{width:100%}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.stat{margin:0}.stat strong{display:block;font-size:25px;margin-top:8px}.tabs,.row,.actions{display:flex;gap:8px;align-items:center}.tabs{overflow-x:auto;margin:18px 0}.tabs button{white-space:nowrap}.row{justify-content:space-between}.actions{margin-top:12px}.actions button{flex:1}.filters{display:grid;gap:9px;margin:12px 0}.name{font-size:19px;font-weight:bold;margin-bottom:6px}.event{color:var(--accent);font-size:14px}.badge{display:inline-block;padding:6px 10px;border-radius:20px;background:#29354a;font-size:12px;margin:10px 0}.detail{border-top:1px solid var(--border);padding-top:14px;margin-top:12px;line-height:1.7}.detail p{margin:8px 0}summary{cursor:pointer;padding:8px 0}a{color:#a5b4fc}.notice{background:#352a16;border:1px solid #665327;color:#fde68a;border-radius:10px;padding:13px;margin:12px 0;font-size:13px;line-height:1.5}.empty{text-align:center;padding:30px;color:var(--muted)}#toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:550px;margin:auto;padding:16px;border-radius:12px;background:#29354a;z-index:100;box-shadow:0 8px 35px #0008}#loginStatus{white-space:pre-line;overflow-wrap:anywhere}@media(min-width:750px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.filters{grid-template-columns:1fr 1fr}}
@@ -27,10 +27,36 @@ function money(v){return '₹'+Number(v||0).toLocaleString('en-IN');}
 function notify(message,error=false){const t=$('toast');t.textContent=message;t.hidden=false;t.style.background=error?'#651d2e':'#123c30';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,5500);}
 function setBusy(v){busy=v;$('refresh').disabled=v;document.querySelectorAll('.reviewAction').forEach(b=>b.disabled=v||pendingRequests.has(b.dataset.reg));}
 async function api(action,payload={}){if(!credential)throw new Error('Sign in again.');const response=await fetch(GATEWAY_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...payload,action,credential}),redirect:'follow',credentials:'omit',cache:'no-store'});if(!response.ok)throw new Error('Gateway unavailable.');const result=await response.json();if(!result.success)throw new Error(result.message||'Request failed.');return result;}
-window.addEventListener('load',()=>{if(!window.google?.accounts?.id){$('loginStatus').textContent='Google Sign-In unavailable. Refresh and try again.';return;}google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredential,auto_select:false});google.accounts.id.renderButton($('googleButton'),{theme:'filled_blue',size:'large',text:'continue_with',width:280});});
+const OAUTH_REDIRECT='https://rocking-j.github.io/scannnn/organizer.html';
+function random91(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');}
+async function startOAuth91(){
+  try{
+    const verifier=random91(),state=random91();
+    const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+    const challenge=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    sessionStorage.setItem('tharangOAuth91',JSON.stringify({verifier,state,created:Date.now()}));
+    const q=new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:OAUTH_REDIRECT,response_type:'code',scope:'openid email profile',state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account'});
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+q);
+  }catch(e){$('loginStatus').textContent='Unable to start login. '+e.message;}
+}
+window.addEventListener('load',async()=>{
+  const btn=document.createElement('button');btn.className='primary full';btn.textContent='Continue with Google';btn.onclick=startOAuth91;$('googleButton').append(btn);
+  const q=new URLSearchParams(location.search);
+  if(!q.has('code')&&!q.has('error'))return;
+  history.replaceState(null,'',location.pathname);
+  let pending;try{pending=JSON.parse(sessionStorage.getItem('tharangOAuth91')||'null');}catch(e){}sessionStorage.removeItem('tharangOAuth91');
+  if(q.has('error')){$('loginStatus').textContent='Google sign-in cancelled or denied.';return;}
+  if(!pending||pending.state!==q.get('state')||Date.now()-pending.created>600000){$('loginStatus').textContent='Login expired or invalid. Try again.';return;}
+  btn.disabled=true;$('loginStatus').textContent='Verifying organizer account…';
+  try{
+    const r=await fetch(GATEWAY_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'oauthExchange',code:q.get('code'),verifier:pending.verifier}),redirect:'follow',credentials:'omit',cache:'no-store'});
+    const result=await r.json();if(!result.success||!result.data?.session)throw new Error(result.message||'Login failed.');
+    await handleCredential({credential:result.data.session});
+  }catch(e){clearSession(e.message);}finally{btn.disabled=false;}
+});
 async function handleCredential(response){if(busy)return;setBusy(true);const generation=++epoch;credential=response.credential;$('loginStatus').textContent='Verifying organizer account…';try{const result=await api('dashboard');if(generation!==epoch)return;database=result.data;organizer=database.organizer;activeTab=organizer.role==='SCANNER'?'scanner':'payments';$('loginPage').hidden=true;$('portal').hidden=false;renderPortal();}catch(e){if(generation===epoch)clearSession(e.message);}finally{if(generation===epoch)setBusy(false);}}
 function clearSession(message){admin87Data=null;admin87Generation++;stopLiveCamera();epoch++;credential=null;database=null;organizer=null;pendingRequests.clear();$('portal').hidden=true;for(const id of ['content','stats','tabs','requestPanel','eventFilter','organizerName','organizerRole','mode','updated'])$(id).replaceChildren();$('requestPanel').hidden=true;$('loginPage').hidden=false;$('loginStatus').textContent=message||'';setBusy(false);}
-function signOut(){clearSession('');window.google?.accounts?.id?.disableAutoSelect();location.reload();}
+async function signOut(){try{if(credential)await api('logout');}catch(e){}finally{clearSession('');location.reload();}}
 function getTabs(){return organizer.role==='ADMIN'?[['payments','Payments'],['tickets','Tickets'],['scanner','Scan QR'],['attendance','Attendance'],['tools','Admin']]:organizer.role==='PAYMENT'?[['payments','Payments'],['attendance','Attendance']]:[['scanner','Scan QR'],['attendance','Attendance']];}
 function renderPortal(){ $('organizerName').textContent=organizer.name;$('organizerRole').textContent=organizer.role+' · '+organizer.email;$('mode').textContent=database.mode+' MODE';const select=$('eventFilter'),previous=select.value;select.innerHTML='<option value="ALL">All Assigned Events</option>'+database.events.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');if(database.events.some(e=>e.id===previous))select.value=previous;const tabs=getTabs();if(!tabs.some(t=>t[0]===activeTab))activeTab=tabs[0][0];$('tabs').innerHTML=tabs.map(([id,name])=>`<button data-tab="${id}" class="${activeTab===id?'active':''}" onclick="setTab('${id}')">${name}</button>`).join('');$('updated').textContent='Last updated: '+new Date().toLocaleTimeString();renderRequests();render();}
 function setTab(tab){if(scanInFlight||cameraStarting)return;if(!getTabs().some(t=>t[0]===tab))return;if(tab!==activeTab&&liveCamera){notify('Stop the camera before changing tabs.',true);return;}activeTab=tab;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render();}
