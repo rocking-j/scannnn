@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>Tharang 2026 | Organizer Access</title>
+
+<script src="https://accounts.google.com/gsi/client"
+        async defer></script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #080c14;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  background: #131b29;
+  border: 1px solid #29354a;
+  border-radius: 20px;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+.small {
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+#googleButton {
+  margin: 26px 0;
+}
+
+#status {
+  white-space: pre-line;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.green {
+  color: #34d399;
+}
+
+.red {
+  color: #fb7185;
+}
+
+.detail {
+  padding: 12px 0;
+  border-bottom: 1px solid #29354a;
+  overflow-wrap: anywhere;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  background: #29354a;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="small">
+    ECE DEPARTMENT · EVENT MANAGEMENT
+  </div>
+
+  <h1>THARANG 2026</h1>
+
+  <div id="loginPanel">
+
+    <h2>Organizer Access</h2>
+
+    <p class="small">
+      Continue with your authorized Google account.
+      No additional password is required.
+    </p>
+
+    <div id="googleButton"></div>
+
+  </div>
+
+  <div id="status"></div>
+
+  <div id="profile" hidden>
+
+    <h2 class="green">Access Granted</h2>
+
+    <div class="detail">
+      <div class="small">Organizer</div>
+      <div id="name"></div>
+    </div>
+
+    <div class="detail">
+      <div class="small">Google Account</div>
+      <div id="email"></div>
+    </div>
+
+    <div class="detail">
+      <div class="small">Assigned Role</div>
+      <div id="role"></div>
+    </div>
+
+    <div class="detail">
+      <div class="small">Allowed Events</div>
+      <div id="events"></div>
+    </div>
+
+    <button onclick="signOut()">
+      Sign Out
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+const GOOGLE_CLIENT_ID =
+  "1064559164868-v3hl6bvmfa2i4sgf515q49v6epoglcb5.apps.googleusercontent.com";
+
+// Replace with your NEW gateway deployment URL.
+
+const GATEWAY_URL =
+  "PASTE_YOUR_NEW_GATEWAY_URL_HERE";
+
+let busy = false;
+
+
+window.onload = function () {
+
+  if (!window.google?.accounts?.id) {
+
+    document.getElementById("status")
+      .textContent = "Google Sign-In failed to load.";
+
+    return;
+
+  }
+
+  google.accounts.id.initialize({
+
+    client_id: GOOGLE_CLIENT_ID,
+
+    callback: handleCredential,
+
+    auto_select: false
+
+  });
+
+  google.accounts.id.renderButton(
+
+    document.getElementById("googleButton"),
+
+    {
+      theme: "filled_blue",
+      size: "large",
+      text: "continue_with",
+      shape: "rectangular",
+      width: 280
+    }
+
+  );
+
+};
+
+
+async function handleCredential(response) {
+
+  if (busy) return;
+
+  busy = true;
+
+  const status =
+    document.getElementById("status");
+
+  status.className = "";
+  status.textContent = "Verifying Google account...";
+
+  try {
+
+    const result = await fetch(GATEWAY_URL, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "text/plain"
+      },
+
+      body: JSON.stringify({
+
+        action: "login",
+
+        credential: response.credential
+
+      }),
+
+      redirect: "follow",
+
+      credentials: "omit"
+
+    });
+
+    if (!result.ok) {
+      throw new Error("Gateway request failed.");
+    }
+
+    const data = await result.json();
+
+    if (!data.success) {
+      throw new Error(data.message);
+    }
+
+    const organizer = data.organizer;
+
+    document.getElementById("name")
+      .textContent = organizer.name;
+
+    document.getElementById("email")
+      .textContent = organizer.email;
+
+    document.getElementById("role")
+      .textContent = organizer.role;
+
+    document.getElementById("events")
+      .textContent = organizer.events.join(", ");
+
+    document.getElementById("loginPanel")
+      .hidden = true;
+
+    document.getElementById("profile")
+      .hidden = false;
+
+    status.textContent = "";
+
+  } catch (error) {
+
+    status.className = "red";
+
+    status.textContent =
+      "Access denied or connection failed.\n" +
+      error.message;
+
+  } finally {
+
+    busy = false;
+
+  }
+
+}
+
+
+function signOut() {
+
+  google.accounts.id.disableAutoSelect();
+
+  window.location.reload();
+
+}
+
+</script>
+
+</body>
+</html>
