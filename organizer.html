@@ -1,300 +1,49 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1">
-
-<title>Tharang 2027 | Organizer Access</title>
-
-<script src="https://accounts.google.com/gsi/client"
-        async defer></script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Tharang 2027 | Organizer Portal</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: #080c14;
-  color: #f1f5f9;
-  font-family: Arial, sans-serif;
-}
-
-.card {
-  width: 100%;
-  max-width: 420px;
-  padding: 30px;
-  background: #131b29;
-  border: 1px solid #29354a;
-  border-radius: 20px;
-}
-
-h1 {
-  font-size: 30px;
-  margin-bottom: 10px;
-}
-
-h2 {
-  font-size: 22px;
-}
-
-.small {
-  font-size: 13px;
-  color: #94a3b8;
-  line-height: 1.6;
-}
-
-#googleButton {
-  margin: 26px 0;
-}
-
-#status {
-  white-space: pre-line;
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.green {
-  color: #34d399;
-}
-
-.red {
-  color: #fb7185;
-}
-
-.detail {
-  padding: 12px 0;
-  border-bottom: 1px solid #29354a;
-  overflow-wrap: anywhere;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 20px;
-  background: #29354a;
-  color: white;
-  border: none;
-  border-radius: 9px;
-  cursor: pointer;
-}
-
+*{box-sizing:border-box}[hidden]{display:none!important}:root{color-scheme:dark;--bg:#080c14;--card:#131b29;--border:#29354a;--muted:#94a3b8;--accent:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#fb7185}body{margin:0;background:var(--bg);color:#f1f5f9;font:15px Arial,sans-serif}main{max-width:1100px;margin:auto;padding:16px}header{background:var(--card);border-bottom:1px solid var(--border);padding:24px 20px}header .inner{max-width:1068px;margin:auto}h1{font-size:28px;margin:8px 0}h2{font-size:21px}.small{font-size:13px;color:var(--muted);line-height:1.5}.green{color:var(--green)}.yellow{color:var(--yellow)}.red{color:var(--red)}.card,.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:17px;margin-bottom:12px;overflow-wrap:anywhere}.login{max-width:420px;margin:12vh auto 0}#googleButton{margin:24px 0}button,input,select{font:inherit;border-radius:9px;min-height:44px;padding:12px}button{background:#29354a;color:white;border:0;font-weight:600;cursor:pointer}button.primary,.tabs button.active{background:#6366f1}button.approve{background:#047857}button.reject{background:#9f1239}button:disabled{opacity:.5;cursor:not-allowed}input,select{width:100%;background:var(--card);border:1px solid var(--border);color:white}.full{width:100%}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.stat{margin:0}.stat strong{display:block;font-size:25px;margin-top:8px}.tabs,.row,.actions{display:flex;gap:8px;align-items:center}.tabs{overflow-x:auto;margin:18px 0}.tabs button{white-space:nowrap}.row{justify-content:space-between}.actions{margin-top:12px}.actions button{flex:1}.filters{display:grid;gap:9px;margin:12px 0}.name{font-size:19px;font-weight:bold;margin-bottom:6px}.event{color:var(--accent);font-size:14px}.badge{display:inline-block;padding:6px 10px;border-radius:20px;background:#29354a;font-size:12px;margin:10px 0}.detail{border-top:1px solid var(--border);padding-top:14px;margin-top:12px;line-height:1.7}.detail p{margin:8px 0}summary{cursor:pointer;padding:8px 0}a{color:#a5b4fc}.notice{background:#352a16;border:1px solid #665327;color:#fde68a;border-radius:10px;padding:13px;margin:12px 0;font-size:13px;line-height:1.5}.empty{text-align:center;padding:30px;color:var(--muted)}#toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:550px;margin:auto;padding:16px;border-radius:12px;background:#29354a;z-index:100;box-shadow:0 8px 35px #0008}#loginStatus{white-space:pre-line;overflow-wrap:anywhere}@media(min-width:750px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.filters{grid-template-columns:1fr 1fr}}
 </style>
-
 </head>
-
 <body>
-
-<div class="card">
-
-  <div class="small">
-    ECE DEPARTMENT · EVENT MANAGEMENT
-  </div>
-
-  <h1>THARANG 2026</h1>
-
-  <div id="loginPanel">
-
-    <h2>Organizer Access</h2>
-
-    <p class="small">
-      Continue with your authorized Google account.
-      No additional password is required.
-    </p>
-
-    <div id="googleButton"></div>
-
-  </div>
-
-  <div id="status"></div>
-
-  <div id="profile" hidden>
-
-    <h2 class="green">Access Granted</h2>
-
-    <div class="detail">
-      <div class="small">Organizer</div>
-      <div id="name"></div>
-    </div>
-
-    <div class="detail">
-      <div class="small">Google Account</div>
-      <div id="email"></div>
-    </div>
-
-    <div class="detail">
-      <div class="small">Assigned Role</div>
-      <div id="role"></div>
-    </div>
-
-    <div class="detail">
-      <div class="small">Allowed Events</div>
-      <div id="events"></div>
-    </div>
-
-    <button onclick="signOut()">
-      Sign Out
-    </button>
-
-  </div>
-
-</div>
-
+<main id="loginPage"><div class="card login"><div class="small">ECE DEPARTMENT · EVENT MANAGEMENT</div><h1>THARANG 2026</h1><h2>Organizer Access</h2><p class="small">Continue with your authorized Google account. No additional password required.</p><div id="googleButton"></div><p id="loginStatus" role="status"></p></div></main>
+<div id="portal" hidden><header><div class="inner"><div class="row"><div><div class="small">EVENT MANAGEMENT SYSTEM</div><h1>THARANG 2026</h1><div id="organizerName"></div><div id="organizerRole" class="small"></div></div><button onclick="signOut()">Sign Out</button></div><p id="mode" class="yellow"></p></div></header><main><label for="eventFilter" class="small">Event</label><select id="eventFilter" onchange="render()"><option value="ALL">All Assigned Events</option></select><div id="stats" class="stats"></div><div id="tabs" class="tabs"></div><div id="requestPanel" hidden class="card" role="status"></div><div id="content"></div><button id="refresh" class="full" onclick="loadDashboard()">Refresh Dashboard</button><p id="updated" class="small"></p></main></div><div id="toast" role="status" hidden></div>
 <script>
-
-const GOOGLE_CLIENT_ID =
-  "1064559164868-v3hl6bvmfa2i4sgf515q49v6epoglcb5.apps.googleusercontent.com";
-
-// Replace with your NEW gateway deployment URL.
-
-const GATEWAY_URL =
-  "https://script.google.com/macros/s/AKfycbzO1KOr5_JQg8ExYgajf_ZemsNRDXmoN6v3GN9HqP9YIV9GWJk_x0sgR4uHjAFnmq62/exec";
-
-let busy = false;
-
-
-window.onload = function () {
-
-  if (!window.google?.accounts?.id) {
-
-    document.getElementById("status")
-      .textContent = "Google Sign-In failed to load.";
-
-    return;
-
-  }
-
-  google.accounts.id.initialize({
-
-    client_id: GOOGLE_CLIENT_ID,
-
-    callback: handleCredential,
-
-    auto_select: false
-
-  });
-
-  google.accounts.id.renderButton(
-
-    document.getElementById("googleButton"),
-
-    {
-      theme: "filled_blue",
-      size: "large",
-      text: "continue_with",
-      shape: "rectangular",
-      width: 280
-    }
-
-  );
-
-};
-
-
-async function handleCredential(response) {
-
-  if (busy) return;
-
-  busy = true;
-
-  const status =
-    document.getElementById("status");
-
-  status.className = "";
-  status.textContent = "Verifying Google account...";
-
-  try {
-
-    const result = await fetch(GATEWAY_URL, {
-
-      method: "POST",
-
-      headers: {
-        "Content-Type": "text/plain"
-      },
-
-      body: JSON.stringify({
-
-        action: "login",
-
-        credential: response.credential
-
-      }),
-
-      redirect: "follow",
-
-      credentials: "omit"
-
-    });
-
-    if (!result.ok) {
-      throw new Error("Gateway request failed.");
-    }
-
-    const data = await result.json();
-
-    if (!data.success) {
-      throw new Error(data.message);
-    }
-
-    const organizer = data.organizer;
-
-    document.getElementById("name")
-      .textContent = organizer.name;
-
-    document.getElementById("email")
-      .textContent = organizer.email;
-
-    document.getElementById("role")
-      .textContent = organizer.role;
-
-    document.getElementById("events")
-      .textContent = organizer.events.join(", ");
-
-    document.getElementById("loginPanel")
-      .hidden = true;
-
-    document.getElementById("profile")
-      .hidden = false;
-
-    status.textContent = "";
-
-  } catch (error) {
-
-    status.className = "red";
-
-    status.textContent =
-      "Access denied or connection failed.\n" +
-      error.message;
-
-  } finally {
-
-    busy = false;
-
-  }
-
-}
-
-
-function signOut() {
-
-  google.accounts.id.disableAutoSelect();
-
-  window.location.reload();
-
-}
-
+'use strict';
+const GOOGLE_CLIENT_ID='1064559164868-v3hl6bvmfa2i4sgf515q49v6epoglcb5.apps.googleusercontent.com';
+const GATEWAY_URL='https://script.google.com/macros/s/AKfycbzO1KOr5_JQg8ExYgajf_ZemsNRDXmoN6v3GN9HqP9YIV9GWJk_x0sgR4uHjAFnmq62/exec';
+let credential=null,organizer=null,database=null,activeTab='payments',search='',statusFilter='Pending',busy=false,toastTimer,epoch=0;
+const pendingRequests=new Map();
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(v){return '₹'+Number(v||0).toLocaleString('en-IN');}
+function notify(message,error=false){const t=$('toast');t.textContent=message;t.hidden=false;t.style.background=error?'#651d2e':'#123c30';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,5500);}
+function setBusy(v){busy=v;$('refresh').disabled=v;document.querySelectorAll('.reviewAction').forEach(b=>b.disabled=v||pendingRequests.has(b.dataset.reg));}
+async function api(action,payload={}){if(!credential)throw new Error('Sign in again.');const response=await fetch(GATEWAY_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...payload,action,credential}),redirect:'follow',credentials:'omit',cache:'no-store'});if(!response.ok)throw new Error('Gateway unavailable.');const result=await response.json();if(!result.success)throw new Error(result.message||'Request failed.');return result;}
+window.addEventListener('load',()=>{if(!window.google?.accounts?.id){$('loginStatus').textContent='Google Sign-In unavailable. Refresh and try again.';return;}google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredential,auto_select:false});google.accounts.id.renderButton($('googleButton'),{theme:'filled_blue',size:'large',text:'continue_with',width:280});});
+async function handleCredential(response){if(busy)return;setBusy(true);const generation=++epoch;credential=response.credential;$('loginStatus').textContent='Verifying organizer account…';try{const result=await api('dashboard');if(generation!==epoch)return;database=result.data;organizer=database.organizer;activeTab=organizer.role==='SCANNER'?'scanner':'payments';$('loginPage').hidden=true;$('portal').hidden=false;renderPortal();}catch(e){if(generation===epoch)clearSession(e.message);}finally{if(generation===epoch)setBusy(false);}}
+function clearSession(message){epoch++;credential=null;database=null;organizer=null;pendingRequests.clear();$('portal').hidden=true;for(const id of ['content','stats','tabs','requestPanel','eventFilter','organizerName','organizerRole','mode','updated'])$(id).replaceChildren();$('requestPanel').hidden=true;$('loginPage').hidden=false;$('loginStatus').textContent=message||'';setBusy(false);}
+function signOut(){clearSession('');window.google?.accounts?.id?.disableAutoSelect();location.reload();}
+function getTabs(){return organizer.role==='ADMIN'?[['payments','Payments'],['tickets','Tickets'],['scanner','Scan QR'],['attendance','Attendance'],['tools','Tools']]:organizer.role==='PAYMENT'?[['payments','Payments'],['attendance','Attendance']]:[['scanner','Scan QR'],['attendance','Attendance']];}
+function renderPortal(){ $('organizerName').textContent=organizer.name;$('organizerRole').textContent=organizer.role+' · '+organizer.email;$('mode').textContent=database.mode+' MODE';const select=$('eventFilter'),previous=select.value;select.innerHTML='<option value="ALL">All Assigned Events</option>'+database.events.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');if(database.events.some(e=>e.id===previous))select.value=previous;const tabs=getTabs();if(!tabs.some(t=>t[0]===activeTab))activeTab=tabs[0][0];$('tabs').innerHTML=tabs.map(([id,name])=>`<button data-tab="${id}" class="${activeTab===id?'active':''}" onclick="setTab('${id}')">${name}</button>`).join('');$('updated').textContent='Last updated: '+new Date().toLocaleTimeString();renderRequests();render();}
+function setTab(tab){if(!getTabs().some(t=>t[0]===tab))return;activeTab=tab;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render();}
+function renderStats(){const id=$('eventFilter').value,s=id==='ALL'?database.stats:database.eventStats.find(e=>e.id===id)||{};const items=organizer.role==='SCANNER'?[['Valid Tickets',s.tickets,''],['Arrived',s.arrived,'green'],['Not Arrived',s.remaining,'yellow'],['Attendance',s.tickets?Math.round(s.arrived/s.tickets*100)+'%':'0%','']]:[['Registrations',s.total,''],['Pending Payments',s.pending,'yellow'],['Approved',s.approved,'green'],['Revenue',money(s.revenue),'green'],['Tickets',s.tickets,''],['Arrived',s.arrived,'green']];$('stats').innerHTML=items.map(([n,v,c])=>`<div class="stat"><div class="small">${esc(n)}</div><strong class="${c}">${esc(v??0)}</strong></div>`).join('');}
+function render(){if(!database)return;renderStats();if(activeTab==='scanner'){$('content').innerHTML='<div class="card"><h2>Live QR Scanner</h2><div class="notice">Multi-user live scan verification is not enabled yet. The original private scanner remains operational.</div><button disabled class="full">Start Live Camera</button></div>';return;}if(activeTab==='tools'){$('content').innerHTML='<div class="card"><h2>Ticket & Email Automation</h2><p class="small">The original backend automatically generates tickets and processes the email queue. Manual controls are available in the original private portal.</p></div><div class="card"><h2>Organizer Management</h2><p class="small">Add or disable organizers in the Organizers sheet.</p></div>';return;}$('content').innerHTML=`<div class="filters"><input aria-label="Search participant" placeholder="Search participant…" value="${esc(search)}" oninput="search=this.value;renderRecords()">${activeTab==='payments'?`<select aria-label="Payment status" onchange="statusFilter=this.value;renderRecords()">${['Pending','Approved','Rejected','Duplicate Review','ALL'].map(s=>`<option value="${s}" ${statusFilter===s?'selected':''}>${s==='ALL'?'All Statuses':s}</option>`).join('')}</select>`:''}</div><div id="records"></div>`;renderRecords();}
+function filteredRecords(){const id=$('eventFilter').value;return database.records.filter(r=>{if(id!=='ALL'&&r.eventID!==id)return false;if(activeTab==='payments'&&statusFilter!=='ALL'){if(statusFilter==='Pending'){if(!['Pending','Duplicate Review'].includes(r.payment))return false;}else if(r.payment!==statusFilter)return false;}if(activeTab==='tickets'&&!r.ticket)return false;if(activeTab==='attendance'&&organizer.role!=='SCANNER'&&r.payment!=='Approved')return false;return [r.name,r.department,r.email,r.phone,r.ticket,r.upi].join(' ').toLowerCase().includes(search.trim().toLowerCase());});}
+function safeLink(v){try{return new URL(v).protocol==='https:';}catch{return false;}}
+function renderRecords(){const records=filteredRecords(),target=$('records');if(!target)return;target.innerHTML=records.length?`<p class="small">${records.length} participant(s)</p>`+records.map(r=>{const i=database.records.indexOf(r),queued=pendingRequests.has(r.id);return `<article class="card"><div class="row"><div><div class="name">${esc(r.name)}</div><div class="event">${esc(r.event)}</div><div class="small">${esc(r.department)} · ${esc(r.year)}</div></div>${activeTab==='payments'?`<strong>${money(r.amount)}</strong>`:''}</div>${activeTab==='payments'?`<span class="badge ${r.payment==='Approved'?'green':r.payment==='Rejected'?'red':'yellow'}">${esc(r.payment)}</span><details><summary>Review Registration</summary><div class="detail"><p>Email: ${esc(r.email)}</p><p>Phone: ${esc(r.phone)}</p><p>UPI Transaction ID: ${esc(r.upi)}</p><button class="full" onclick="copyUPI(${i})">Copy Transaction ID</button>${safeLink(r.screenshot)?`<p><a href="${esc(r.screenshot)}" target="_blank" rel="noopener noreferrer">View Payment Screenshot</a></p>`:''}${['Pending','Duplicate Review'].includes(r.payment)&&!r.ticket?`<div class="notice">Verify the actual bank credit before approving. Screenshots alone are not proof.</div><label class="small" for="amount-${i}">Confirmed received amount (₹)</label><input id="amount-${i}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Expected: ${esc(r.amount)}"><div class="actions"><button class="approve reviewAction" data-reg="${esc(r.id)}" ${busy||queued?'disabled':''} onclick="reviewPayment(${i},'Approved')">Approve</button><button class="reject reviewAction" data-reg="${esc(r.id)}" ${busy||queued?'disabled':''} onclick="reviewPayment(${i},'Rejected')">Reject</button></div>${queued?'<p class="yellow">Request submitted. Check request status above.</p>':''}`:''}</div></details>`:''}${activeTab==='tickets'?`<p>Ticket: ${esc(r.ticket)}</p><p class="small">Email: ${esc(r.emailStatus)}</p>`:''}${activeTab==='attendance'?`<p class="${r.attendance==='Came to Show'?'green':'yellow'}">${esc(r.attendance||'Not Arrived')}</p><p class="small">${esc(r.ticket)}</p><p class="small">${esc(r.checkin)}</p>`:''}</article>`;}).join(''):'<div class="empty">No records found.</div>';}
+async function copyUPI(i){const v=database?.records[i]?.upi;if(!v)return;try{await navigator.clipboard.writeText(v);notify('Transaction ID copied.');}catch{prompt('Copy Transaction ID:',v);}}
+function renderRequests(){const panel=$('requestPanel');panel.hidden=!pendingRequests.size;panel.innerHTML=pendingRequests.size?'<h2>Payment requests</h2>'+Array.from(pendingRequests.values()).map(r=>`<p><strong>${esc(r.name)}</strong> · ${esc(r.status)}<br><span class="small">${esc(r.message||'')}</span></p>`).join('')+'<button class="full" onclick="refreshRequests()">Check Request Status</button>':'';}
+async function reviewPayment(i,decision){if(busy||!organizer||!['ADMIN','PAYMENT'].includes(organizer.role))return;const r=database.records[i];if(!r||pendingRequests.has(r.id)||!['Pending','Duplicate Review'].includes(r.payment))return;let amount='',remarks='';if(decision==='Approved'){const input=$('amount-'+i);amount=Number(input?.value);if(!input?.value||!Number.isFinite(amount)||amount<=0||amount!==r.amount){notify('Enter the correct verified received amount.',true);return;}if(!confirm('Approve '+money(amount)+' for '+r.name+'?\nConfirm actual bank credit first.'))return;}else{remarks=prompt('Reason for rejection:');if(remarks===null)return;remarks=remarks.trim();if(!remarks){notify('Enter a rejection reason.',true);return;}if(!confirm('Reject payment for '+r.name+'?'))return;}const generation=epoch;setBusy(true);try{const result=await api('reviewPayment',{registrationID:r.id,decision,amount,remarks});if(generation!==epoch)return;pendingRequests.set(r.id,{id:result.data.requestID,name:r.name,status:'Pending',message:'Submitted; waiting for the original backend.'});renderRequests();notify('Payment review submitted. Not approved yet.');for(let n=0;n<12;n++){await new Promise(resolve=>setTimeout(resolve,5000));if(generation!==epoch)return;const status=await checkRequest(r.id);if(generation!==epoch)return;if(status==='Completed'||status==='Review Required')break;}}catch(e){if(generation===epoch)notify(e.message+' Check the request queue before retrying.',true);}finally{if(generation===epoch){setBusy(false);await loadDashboard(false);}}}
+async function checkRequest(regID){const entry=pendingRequests.get(regID),generation=epoch;if(!entry)return;const result=await api('paymentRequestStatus',{requestID:entry.id});if(generation!==epoch)return;const req=result.data;entry.status=req.status;entry.message=req.message|| (req.status==='Pending'?'Waiting for processing.':'');if(req.status==='Completed'){pendingRequests.delete(regID);notify(req.message||'Payment reviewed successfully.');}else if(req.status==='Review Required'){notify(req.message||'Administrator review required.',true);}renderRequests();return req.status;}
+async function refreshRequests(){if(busy)return;const generation=epoch;setBusy(true);try{for(const id of Array.from(pendingRequests.keys())){await checkRequest(id);if(generation!==epoch)return;}}catch(e){if(generation===epoch)notify(e.message,true);}finally{if(generation===epoch){setBusy(false);await loadDashboard(false);}}}
+async function loadDashboard(showToast=true){if(busy||!credential)return;const generation=epoch;setBusy(true);try{const result=await api('dashboard');if(generation!==epoch)return;database=result.data;organizer=database.organizer;if(!['ADMIN','PAYMENT'].includes(organizer.role))pendingRequests.clear();else for(const id of pendingRequests.keys()){if(!database.records.some(r=>r.id===id))pendingRequests.delete(id);}renderPortal();if(showToast)notify('Dashboard updated.');}catch(e){if(generation===epoch)clearSession(e.message+' Please sign in again.');}finally{if(generation===epoch)setBusy(false);}}
+setInterval(()=>{if(credential&&!busy&&!document.querySelector('details[open]')&&!document.querySelector('input:focus')){if(pendingRequests.size)refreshRequests();else loadDashboard(false);}},60000);
 </script>
-
 </body>
 </html>
